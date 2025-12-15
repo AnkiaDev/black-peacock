@@ -2,31 +2,82 @@
 @inject HttpClient Http
 @using BlackPeacock.Shared.Models
 
-<div class="p-5 mb-4 bg-light rounded-3" style="background-image: url('images/hero-bg.jpg'); background-size: cover;">
-    <div class="container-fluid py-5 text-white" style="background-color: rgba(0,0,0,0.5);">
-        <h1 class="display-5 fw-bold">@content.HeroTitle</h1>
-        <p class="col-md-8 fs-4">@content.ArtistDescription</p>
+<div class="position-relative text-center bg-dark text-white mb-5"
+     style="background-image: url('images/hero-bg.jpg'); background-size: cover; background-position: center; min-height: 60vh; display: flex; align-items: center;">
+
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background-color: rgba(0,0,0,0.6);"></div>
+
+    <div class="container position-relative z-1">
+        <h1 class="display-3 fw-bold text-gold mb-3">@content.HeroTitle</h1>
+        <p class="lead mb-4 mx-auto" style="max-width: 700px; color: #e0e0e0;">
+            @content.ArtistDescription
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="shop" class="btn btn-primary btn-lg px-4 gap-3">
+                Accéder à la Boutique
+            </a>
+            <a href="#contact" class="btn btn-outline-light btn-lg px-4">
+                Nous Contacter
+            </a>
+        </div>
     </div>
 </div>
 
-<div class="container">
-    <h3>Featured Artwork</h3>
-    <div class="row">
+<div class="container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="text-uppercase" style="letter-spacing: 2px;">Dernières Créations</h2>
+        <div style="width: 60px; height: 3px; background-color: var(--accent-gold); margin: 10px auto;"></div>
+    </div>
+
+    <div class="row g-4">
         @foreach (var img in galleryImages)
         {
-            <div class="col-md-4 mb-3">
-                <img src="@img" class="img-fluid rounded" />
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm" style="overflow: hidden;">
+                    <img src="@img" class="card-img-top" style="height: 300px; object-fit: cover; transition: transform 0.5s ease;" />
+                </div>
             </div>
         }
     </div>
 </div>
 
+<div id="contact" class="bg-card py-5 mt-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h3 class="text-gold mb-4">Black Peacock Tattoo</h3>
+                <p><i class="bi bi-geo-alt-fill text-gold me-2"></i> 123 Rue des Artistes, 75000 Paris</p>
+                <p><i class="bi bi-clock-fill text-gold me-2"></i> Mar - Sam : 10h00 - 19h00</p>
+                <p><i class="bi bi-envelope-fill text-gold me-2"></i> contact@blackpeacock.com</p>
+                <p><i class="bi bi-telephone-fill text-gold me-2"></i> 01 23 45 67 89</p>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="border border-secondary p-5 rounded bg-dark">
+                    <span class="text-muted">Carte Google Maps ou Photo du Salon ici</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @code {
     HomePageContent content = new();
-    List<string> galleryImages = new() { "images/art1.jpg", "images/art2.jpg" }; // Mock
+    // Liste temporaire d'images. Assurez-vous d'avoir ces fichiers ou remplacez par des URLs externes pour tester.
+    List<string> galleryImages = new() {
+        "images/art1.jpg",
+        "images/art2.jpg",
+        "images/art1.jpg" // Ajouté pour avoir 3 colonnes
+    };
 
     protected override async Task OnInitializedAsync()
     {
-        content = await Http.GetFromJsonAsync<HomePageContent>("api/shop/content") ?? new();
+        try
+        {
+            content = await Http.GetFromJsonAsync<HomePageContent>("api/shop/content") ?? new();
+        }
+        catch
+        {
+            // Fallback silencieux si l'API n'est pas encore prête ou vide
+        }
     }
 }
