@@ -1,0 +1,29 @@
+﻿@page "/cart"
+@inject Services.CartService Cart
+
+<div class="container mt-4">
+    <h3>Shopping Cart</h3>
+    @if (!Cart.Items.Any())
+    {
+        <p>Your cart is empty.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var item in Cart.Items)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.UnitPrice.ToString("C")</td>
+                        <td>@item.Quantity</td>
+                        <td><button class="btn btn-danger btn-sm" @onclick="() => Cart.RemoveFromCart(item)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <h4>Total: @Cart.Total.ToString("C")</h4>
+        <a href="/checkout" class="btn btn-primary">Proceed to Checkout</a>
+    }
+</div>

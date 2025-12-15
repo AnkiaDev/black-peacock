@@ -1,0 +1,32 @@
+﻿@page "/"
+@inject HttpClient Http
+@using BlackPeacock.Shared.Models
+
+<div class="p-5 mb-4 bg-light rounded-3" style="background-image: url('images/hero-bg.jpg'); background-size: cover;">
+    <div class="container-fluid py-5 text-white" style="background-color: rgba(0,0,0,0.5);">
+        <h1 class="display-5 fw-bold">@content.HeroTitle</h1>
+        <p class="col-md-8 fs-4">@content.ArtistDescription</p>
+    </div>
+</div>
+
+<div class="container">
+    <h3>Featured Artwork</h3>
+    <div class="row">
+        @foreach (var img in galleryImages)
+        {
+            <div class="col-md-4 mb-3">
+                <img src="@img" class="img-fluid rounded" />
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    HomePageContent content = new();
+    List<string> galleryImages = new() { "images/art1.jpg", "images/art2.jpg" }; // Mock
+
+    protected override async Task OnInitializedAsync()
+    {
+        content = await Http.GetFromJsonAsync<HomePageContent>("api/shop/content") ?? new();
+    }
+}

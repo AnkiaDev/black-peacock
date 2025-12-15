@@ -1,0 +1,67 @@
+﻿@page "/checkout"
+@inject Services.CartService Cart
+@inject HttpClient Http
+@inject IJSRuntime JS
+@using BlackPeacock.Shared.Models
+
+<div class="container mt-4">
+    <h2>Checkout</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <EditForm Model="order" OnValidSubmit="HandleCheckout">
+                <DataAnnotationsValidator />
+                <div class="mb-3"><label>Name</label><InputText @bind-Value="order.CustomerName" class="form-control" /></div>
+                <div class="mb-3"><label>Email</label><InputText @bind-Value="order.CustomerEmail" class="form-control" /></div>
+                <div class="mb-3"><label>Address</label><InputTextArea @bind-Value="order.ShippingAddress" class="form-control" /></div>
+            </EditForm>
+        </div>
+        <div class="col-md-6">
+            <h4>Payment</h4>
+            <p>Total: @Cart.Total.ToString("C")</p>
+            @if (orderPlaced)
+            {
+                <div class="alert alert-success">Order placed successfully! Order ID: @orderId</div>
+            }
+            else
+            {
+                <div id="paypal-button-container"></div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    Order order = new();
+    bool orderPlaced = false;
+    int orderId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Cart.Items.Any())
+        {
+            // Initialize PayPal button via JS Interop
+            var dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("initPayPalButton", dotNetRef, Cart.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    [JSInvokable]
+    public async Task ProcessPayment(string transactionId)
+    {
+        order.Items = Cart.Items;
+        order.TotalAmount = Cart.Total;
+        order.PayPalTransactionId = transactionId;
+
+        var response = await Http.PostAsJsonAsync("api/shop/order", order);
+        if (response.IsSuccessStatusCode)
+        {
+            var idString = await response.Content.ReadAsStringAsync();
+            orderId = int.Parse(idString);
+            orderPlaced = true;
+            Cart.Clear();
+            StateHasChanged();
+        }
+    }
+
+    void HandleCheckout() { /* Validation passed, waiting for PayPal */ }
+}

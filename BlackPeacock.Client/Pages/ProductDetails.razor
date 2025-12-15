@@ -1,0 +1,40 @@
+﻿@page "/product/{id:int}"
+@inject HttpClient Http
+@inject Services.CartService Cart
+@using BlackPeacock.Shared.Models
+
+@if (product != null)
+{
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-6">
+                <img src="@product.ImageUrl" class="img-fluid rounded" />
+            </div>
+            <div class="col-md-6">
+                <h2>@product.Title</h2>
+                <h4 class="text-success">@product.Price.ToString("C")</h4>
+                <p>@product.Description</p>
+                <p>Stock: @product.Stock</p>
+
+                <button class="btn btn-success btn-lg" @onclick="AddToCart" disabled="@(product.Stock <= 0)">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    Product? product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await Http.GetFromJsonAsync<Product>($"api/shop/products/{Id}");
+    }
+
+    void AddToCart()
+    {
+        if (product != null) Cart.AddToCart(product);
+    }
+}

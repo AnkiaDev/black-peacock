@@ -1,0 +1,6 @@
+@BlackPeacock.Server_HostAddress = http://localhost:5172
+
+GET {{BlackPeacock.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

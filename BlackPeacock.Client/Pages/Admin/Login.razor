@@ -1,0 +1,30 @@
+﻿@page "/admin/login"
+@inject Services.CustomAuthStateProvider Auth
+@inject NavigationManager Nav
+@using BlackPeacock.Shared.Models
+
+<div class="container col-md-4 mt-5">
+    <h3>Admin Login</h3>
+    <EditForm Model="loginModel" OnValidSubmit="DoLogin">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <label>Username</label>
+            <InputText @bind-Value="loginModel.Username" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label>Password</label>
+            <InputText @bind-Value="loginModel.Password" type="password" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+    </EditForm>
+</div>
+
+@code {
+    LoginModel loginModel = new();
+
+    async Task DoLogin()
+    {
+        await Auth.Login(loginModel);
+        Nav.NavigateTo("/admin/dashboard");
+    }
+}

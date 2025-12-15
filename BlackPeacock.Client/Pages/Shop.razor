@@ -1,0 +1,39 @@
+﻿@page "/shop"
+@inject HttpClient Http
+@inject NavigationManager Nav
+@using BlackPeacock.Shared.Models
+
+<div class="container mt-4">
+    <h2>Print Shop</h2>
+    <div class="row">
+        @foreach (var product in products)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card h-100">
+                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Title" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">@product.Title</h5>
+                        <p class="card-text text-muted">@product.Price.ToString("C")</p>
+                        @if (product.Stock > 0)
+                        {
+                            <a href="/product/@product.Id" class="btn btn-primary">View Details</a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary" disabled>Out of Stock</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    List<Product> products = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await Http.GetFromJsonAsync<List<Product>>("api/shop/products") ?? new();
+    }
+}

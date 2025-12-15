@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BlackPeacock.Server/BlackPeacock.Server.csproj" />
+  <Project Path="BlackPeacock.Shared/BlackPeacock.Shared.csproj" />
+  <Project Path="BlackPeacock.Client/BlackPeacock.Client.csproj" />
+</Solution>

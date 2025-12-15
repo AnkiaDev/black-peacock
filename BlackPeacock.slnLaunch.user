@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "BlackPeacock",
+    "Projects": [
+      {
+        "Path": "BlackPeacock.Server\\BlackPeacock.Server.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "BlackPeacock\\BlackPeacock.Client.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
